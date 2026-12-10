@@ -94,13 +94,11 @@ function endGame() {
   if (score > bestScore) {
     bestScore = score;
     bestText.textContent = "Best: " + bestScore;
-    // Save best score using JSON.stringify
     localStorage.setItem("starCatcherSave", JSON.stringify({ bestScore: bestScore }));
   }
 }
 
 function addNewItem() {
-  // Randomly pick between a good star or a bad block
   let itemType = random() < 0.6 ? "star" : "block";
   items.push({
     x: random(20, width - 20),
