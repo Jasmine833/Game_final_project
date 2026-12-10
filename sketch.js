@@ -1,6 +1,13 @@
 const settingsText = '{"width": 400, "height": 450, "playerSpeed": 6}';
 const settings = JSON.parse(settingsText);
 
+const gameBox = document.getElementById("game-box");
+const canvas = document.createElement("canvas");
+canvas.width = settings.width;
+canvas.height = settings.height;
+gameBox.appendChild(canvas);
+const ctx = canvas.getContext("2d");
+
 let playerX = 175;
 let playerY = 400;
 let playerWidth = 50;
@@ -11,6 +18,8 @@ let score = 0;
 let bestScore = 0;
 let isPlaying = false;
 let gameOver = false;
+let frameCount = 0;
+let keys = {};
 
 const scoreText = document.getElementById("score-text");
 const bestText = document.getElementById("best-text");
@@ -18,67 +27,26 @@ const startBtn = document.getElementById("start-btn");
 
 startBtn.addEventListener("click", startGame);
 
-function setup() {
-  let canvas = createCanvas(settings.width, settings.height);
-  canvas.parent("game-box");
-
-  let saved = localStorage.getItem("starCatcherSave");
-  if (saved) {
-    let data = JSON.parse(saved);
-    bestScore = data.bestScore;
-    bestText.textContent = "Best: " + bestScore;
-  }
+const saved = localStorage.getItem("starCatcherSave");
+if (saved) {
+  const data = JSON.parse(saved);
+  bestScore = data.bestScore;
+  bestText.textContent = "Best: " + bestScore;
 }
 
-function draw() {
-  background(15, 20, 40);
-
-  if (isPlaying === false) {
-    showMessage("Click Start Game to Play!");
-    return;
+window.addEventListener("keydown", (e) => {
+  keys[e.key] = true;
+});
+window.addEventListener("keyup", (e) => {
+  keys[e.key] = false;
+});
+canvas.addEventListener("mousemove", (e) => {
+  if (isPlaying && !gameOver) {
+    const rect = canvas.getBoundingClientRect();
+    const mouseX = (e.clientX - rect.left) * (canvas.width / rect.width);
+    playerX = Math.max(0, Math.min(canvas.width - playerWidth, mouseX - playerWidth / 2));
   }
-
-  if (gameOver === true) {
-    showMessage("Game Over! Final Score: " + score);
-    return;
-  }
-
-  movePlayer();
-  fill(0, 200, 255);
-  rect(playerX, playerY, playerWidth, playerHeight);
-
-  if (frameCount % 40 === 0) {
-    addNewItem();
-  }
-
-  for (let i = items.length - 1; i >= 0; i--) {
-    let item = items[i];
-    item.y = item.y + item.speed;
-
-    if (item.type === "star") {
-      fill(255, 216, 3);
-      circle(item.x, item.y, 20);
-    } else {
-      fill(255, 70, 70);
-      rect(item.x - 12, item.y - 12, 24, 24);
-    }
-    
-    let hitX = item.x > playerX && item.x < playerX + playerWidth;
-    let hitY = item.y + 10 > playerY && item.y - 10 < playerY + playerHeight;
-
-    if (hitX && hitY) {
-      if (item.type === "star") {
-        score = score + 10;
-        scoreText.textContent = "Score: " + score;
-        items.splice(i, 1);
-      } else {
-        endGame();
-      }
-    } else if (item.y > height) {
-      items.splice(i, 1);
-    }
-  }
-}
+});
 
 function startGame() {
   score = 0;
@@ -86,6 +54,7 @@ function startGame() {
   playerX = 175;
   isPlaying = true;
   gameOver = false;
+  frameCount = 0;
   scoreText.textContent = "Score: 0";
 }
 
@@ -99,36 +68,90 @@ function endGame() {
 }
 
 function addNewItem() {
-  let itemType = random() < 0.6 ? "star" : "block";
+  const itemType = Math.random() < 0.6 ? "star" : "block";
   items.push({
-    x: random(20, width - 20),
+    x: 20 + Math.random() * (canvas.width - 40),
     y: 0,
-    speed: random(3, 5),
+    speed: 3 + Math.random() * 2,
     type: itemType
   });
 }
 
 function movePlayer() {
-  if (keyIsDown(LEFT_ARROW)) {
-    playerX = playerX - settings.playerSpeed;
+  if (keys["ArrowLeft"]) {
+    playerX -= settings.playerSpeed;
   }
-  if (keyIsDown(RIGHT_ARROW)) {
-    playerX = playerX + settings.playerSpeed;
+  if (keys["ArrowRight"]) {
+    playerX += settings.playerSpeed;
   }
-  playerX = constrain(playerX, 0, width - playerWidth);
+  playerX = Math.max(0, Math.min(canvas.width - playerWidth, playerX));
 }
 
 function showMessage(textToShow) {
-  fill(255);
-  textAlign(CENTER, CENTER);
-  textSize(20);
-  text(textToShow, width / 2, height / 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "20px Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(textToShow, canvas.width / 2, canvas.height / 2);
 }
 
-function mouseMoved() {
-  if (isPlaying && !gameOver && mouseX >= 0 && mouseX <= width) {
-    playerX = constrain(mouseX - playerWidth / 2, 0, width - playerWidth);
+function gameLoop() {
+  ctx.fillStyle = "rgb(15, 20, 40)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (!isPlaying) {
+    showMessage("Click Start Game to Play!");
+    requestAnimationFrame(gameLoop);
+    return;
   }
+
+  if (gameOver) {
+    showMessage("Game Over! Final Score: " + score);
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+
+  frameCount++;
+  movePlayer();
+
+  ctx.fillStyle = "rgb(0, 200, 255)";
+  ctx.fillRect(playerX, playerY, playerWidth, playerHeight);
+
+  if (frameCount % 40 === 0) {
+    addNewItem();
+  }
+
+  for (let i = items.length - 1; i >= 0; i--) {
+    const item = items[i];
+    item.y += item.speed;
+
+    if (item.type === "star") {
+      ctx.fillStyle = "rgb(255, 216, 3)";
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = "rgb(255, 70, 70)";
+      ctx.fillRect(item.x - 12, item.y - 12, 24, 24);
+    }
+
+    const hitX = item.x > playerX && item.x < playerX + playerWidth;
+    const hitY = item.y + 10 > playerY && item.y - 10 < playerY + playerHeight;
+
+    if (hitX && hitY) {
+      if (item.type === "star") {
+        score += 10;
+        scoreText.textContent = "Score: " + score;
+        items.splice(i, 1);
+      } else {
+        endGame();
+      }
+    } else if (item.y > canvas.height) {
+      items.splice(i, 1);
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
 }
 
-startBtn.addEventListener("click", startGame);
+gameLoop();
