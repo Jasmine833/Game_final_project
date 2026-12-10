@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Catcher Game</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+  <header>
+    <h1>Star Catcher</h1>
+    <p>Catch the yellow stars and avoid the red blocks!</p>
+  </header>
+
+  <main class="page-layout">
+    <section class="box" aria-label="Game Area">
+      <div class="score-bar">
+        <span id="score-text">Score: 0</span>
+        <span id="best-text">Best: 0</span>
+      </div>
+
+      <div id="game-box" role="img" aria-label="Star Catcher game screen"></div>
+
+      <button id="start-btn" type="button">Start Game</button>
+    </section>
+
+    <section class="box" aria-labelledby="rules-title">
+      <h2 id="rules-title">How to Play</h2>
+      <ul class="rules">
+        <li><strong>Move:</strong> Use the Left and Right arrow keys, or move your mouse.</li>
+        <li><strong>Score Points:</strong> Catch yellow stars to earn 10 points.</li>
+        <li><strong>Stay Safe:</strong> Dodge the red blocks or the game ends.</li>
+        <li><strong>Restart:</strong> Click the Start Game button anytime to play again.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="sketch.js"></script>
+</body>
+</html>
