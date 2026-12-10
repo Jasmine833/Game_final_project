@@ -6,7 +6,8 @@ let playerY = 400;
 let playerWidth = 50;
 let playerHeight = 20;
 
-let items = []; 
+let items = [];
+let score = 0;
 let bestScore = 0;
 let isPlaying = false;
 let gameOver = false;
@@ -14,8 +15,8 @@ let gameOver = false;
 const scoreText = document.getElementById("score-text");
 const bestText = document.getElementById("best-text");
 const startBtn = document.getElementById("start-btn");
-startBtn.addEventListener("click", startGame);
 
+startBtn.addEventListener("click", startGame);
 
 function setup() {
   let canvas = createCanvas(settings.width, settings.height);
