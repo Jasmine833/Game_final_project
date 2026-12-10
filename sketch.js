@@ -14,6 +14,8 @@ let gameOver = false;
 const scoreText = document.getElementById("score-text");
 const bestText = document.getElementById("best-text");
 const startBtn = document.getElementById("start-btn");
+startBtn.addEventListener("click", startGame);
+
 
 function setup() {
   let canvas = createCanvas(settings.width, settings.height);
