@@ -1,0 +1,91 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #121629;
+  color: #ffffff;
+  line-height: 1.5;
+}
+
+header {
+  text-align: center;
+  padding: 20px;
+  background-color: #1b213b;
+}
+
+header > h1 {
+  color: #ffd803;
+  margin-bottom: 5px;
+}
+
+.page-layout {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 0 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.box {
+  background-color: #1b213b;
+  padding: 20px;
+  border-radius: 8px;
+  flex: 1 1 350px;
+}
+
+.score-bar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+#game-box canvas {
+  width: 100% !important;
+  height: auto !important;
+  display: block;
+  border: 2px solid #ffffff;
+}
+
+button[type="button"] {
+  width: 100%;
+  margin-top: 15px;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  background-color: #ffd803;
+  color: #121629;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button[type="button"]:hover {
+  background-color: #ffe659;
+}
+
+button[type="button"]:focus {
+  outline: 3px solid #ffffff;
+}
+
+.rules {
+  list-style: none;
+  margin-top: 15px;
+}
+
+.rules > li {
+  padding: 10px;
+  margin-bottom: 8px;
+  background-color: #262e52;
+  border-radius: 4px;
+}
+
+.rules > li:first-child {
+  border-left: 4px solid #ffd803;
+}
